@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template, jsonify
 from flask_login import LoginManager
 from flask_cors import CORS
@@ -7,8 +8,8 @@ from auth import auth_bp
 from opportunities import opportunities_bp
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
-app.config['SECRET_KEY'] = 'replace-with-secure-random-key'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///certifyme.db'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'replace-with-secure-random-key')
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///certifyme.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
@@ -39,6 +40,7 @@ def index():
 
 
 if __name__ == '__main__':
+    debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
     with app.app_context():
         db.create_all()
-    app.run(debug=True, port=5000)
+    app.run(debug=debug, port=5000)

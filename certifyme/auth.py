@@ -10,7 +10,7 @@ from models import db, Admin, PasswordResetToken
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
 
-_EMAIL_RE = re.compile(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+_EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 
 
 def _get_serializer():
