@@ -1,4 +1,3 @@
-import re
 from datetime import datetime, timedelta
 
 from flask import Blueprint, request, jsonify, session
@@ -10,7 +9,15 @@ from models import db, Admin, PasswordResetToken
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
 
-_EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+def _is_valid_email(email: str) -> bool:
+    if not email or len(email) > 254:
+        return False
+    at_pos = email.find('@')
+    if at_pos <= 0 or at_pos >= len(email) - 1:
+        return False
+    domain = email[at_pos + 1:]
+    dot_pos = domain.rfind('.')
+    return dot_pos > 0 and dot_pos < len(domain) - 1
 
 
 def _get_serializer():
@@ -33,7 +40,7 @@ def signup():
     if not full_name or not email or not password or not confirm_password:
         return jsonify(success=False, error='All fields are required.'), 400
 
-    if not _EMAIL_RE.match(email):
+    if not _is_valid_email(email):
         return jsonify(success=False, error='Invalid email format.'), 400
 
     if len(password) < 8:
